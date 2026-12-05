@@ -10,6 +10,7 @@ dependencies = [
     "narwhals>=2.24.0",
     "packaging>=24.0",
     "rich>=15.0.0",
+    "ubigeos-peru>=0.2.3",
 ]
 
 classifiers = [

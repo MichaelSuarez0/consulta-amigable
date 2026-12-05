@@ -15,6 +15,7 @@ from consulta_amigable.steps.click import Search
 from consulta_amigable.steps.workflow import Workflow
 from consulta_amigable.utils.console import console
 from consulta_amigable.utils.dependencies import assert_optional_import
+from consulta_amigable.utils.df_cleaner import CCleaner
 from consulta_amigable.utils.html import extract_states, has_search_panel
 from consulta_amigable.utils.http import (
     MefSession,
@@ -50,7 +51,6 @@ class MEFScraper(Generic[DF]):
         backend: Literal["pandas"] = "pandas",
         tipo: Literal["gasto", "ingreso"] = "gasto",
         act_proy: Literal["ActProy", "Actividad", "Proyecto"] = "ActProy",
-        master_dir_save: str = "./data/mef/",
         convert_numeric: bool = True,
     ) -> None: ...
 
@@ -61,7 +61,6 @@ class MEFScraper(Generic[DF]):
         backend: Literal["polars"] = "polars",
         tipo: Literal["gasto", "ingreso"] = "gasto",
         act_proy: Literal["ActProy", "Actividad", "Proyecto"] = "ActProy",
-        master_dir_save: str = "./data/mef/",
         convert_numeric: bool = True,
     ) -> None: ...
 
@@ -71,7 +70,6 @@ class MEFScraper(Generic[DF]):
         backend: Literal["pandas", "polars"] = "pandas",
         tipo: Literal["gasto", "ingreso"] = "gasto",
         act_proy: Literal["ActProy", "Actividad", "Proyecto"] = "ActProy",
-        master_dir_save: str = "./data/mef/",
         convert_numeric: bool = True,
     ) -> None:
         if tipo not in ("gasto", "ingreso"):
@@ -87,7 +85,6 @@ class MEFScraper(Generic[DF]):
         self.tipo: Literal["gasto", "ingreso"] = tipo
         self.backend: Literal["pandas", "polars"] = backend
         self.steps = wk.p_steps
-        self.master_dir_save = Path(master_dir_save)
         self.act_proy = act_proy
         self.convert_numeric = convert_numeric
 
@@ -119,8 +116,9 @@ class MEFScraper(Generic[DF]):
         self,
         year: int | Iterable[int],
         *,
-        max_workers: int = 3,
+        max_workers: int = 4,
         raise_on_error: bool = False,
+        clean: bool = True,
     ) -> "MEFScraper[DF]":
         """
         Ejecuta el scraping para un año o para varios.
@@ -132,6 +130,10 @@ class MEFScraper(Generic[DF]):
             raise_on_error: Si es True, lanza un error al final cuando algún año
                 falló. Los resultados parciales quedan disponibles en `runs`,
                 `errors` y `result`.
+            clean: Si es True (por defecto), limpia el DataFrame final con CCleaner
+                (separa códigos y descripciones, normaliza nombres y convierte
+                columnas numéricas). Usa False para obtener los datos tal como
+                vienen del MEF.
 
         Returns:
             La misma instancia con `result` (DataFrame combinado), `runs`
@@ -156,15 +158,26 @@ class MEFScraper(Generic[DF]):
                 self.task_id = tasks[years[0]]
                 self._run_single(years[0])
                 self.runs = {years[0]: self}
-                return self
+            else:
+                self._run_multi(
+                    years,
+                    progress=progress,
+                    tasks=tasks,
+                    max_workers=max_workers,
+                    raise_on_error=raise_on_error,
+                )
 
-            return self._run_multi(
-                years,
-                progress=progress,
-                tasks=tasks,
-                max_workers=max_workers,
-                raise_on_error=raise_on_error,
-            )
+        if clean:
+            self._df_narwhals = CCleaner(self._df_narwhals).clean()
+
+        return self
+
+    def _clean_dataframe(self) -> DF:
+        """
+        Limpia el DataFrame extraído (separa códigos y descripciones, normaliza
+        nombres y convierte columnas numéricas) y lo devuelve en el backend nativo.
+        """
+        return CCleaner(self._df_narwhals).clean().to_native()
 
     @staticmethod
     def _new_progress() -> Progress:
@@ -224,7 +237,6 @@ class MEFScraper(Generic[DF]):
             tipo=self.tipo,
             backend=self.backend,
             steps=self.steps,
-            master_dir_save=self.master_dir_save,
             act_proy=self.act_proy,
             convert_numeric=self.convert_numeric,
             years=[],
@@ -296,7 +308,7 @@ class MEFScraper(Generic[DF]):
         max_workers: int | None = None,
         raise_on_error: bool = False,
     ) -> "MEFScraper":
-        workers = max_workers or min(3, len(years))
+        workers = max_workers or min(4, len(years))
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = {
@@ -531,6 +543,3 @@ class MEFScraper(Generic[DF]):
         # obtnemos la metadata configurada para ese anño
         self.config = Config(range(1, 2), url, config.columns)
         self.year = year
-        # Directorio específico del año
-        self.save_dir = self.master_dir_save / self.tipo / str(year)
-        self.save_dir.mkdir(parents=True, exist_ok=True)
