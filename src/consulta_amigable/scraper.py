@@ -116,7 +116,7 @@ class MEFScraper(Generic[DF]):
         self,
         year: int | Iterable[int],
         *,
-        max_workers: int = 3,
+        max_workers: int = 4,
         raise_on_error: bool = False,
         clean: bool = True,
     ) -> "MEFScraper[DF]":
@@ -308,7 +308,7 @@ class MEFScraper(Generic[DF]):
         max_workers: int | None = None,
         raise_on_error: bool = False,
     ) -> "MEFScraper":
-        workers = max_workers or min(3, len(years))
+        workers = max_workers or min(4, len(years))
 
         with ThreadPoolExecutor(max_workers=workers) as pool:
             futures = {
