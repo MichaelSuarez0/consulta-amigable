@@ -15,6 +15,7 @@ from consulta_amigable.steps.click import Search
 from consulta_amigable.steps.workflow import Workflow
 from consulta_amigable.utils.console import console
 from consulta_amigable.utils.dependencies import assert_optional_import
+from consulta_amigable.utils.df_cleaner import CCleaner
 from consulta_amigable.utils.html import extract_states, has_search_panel
 from consulta_amigable.utils.http import (
     MefSession,
@@ -117,6 +118,7 @@ class MEFScraper(Generic[DF]):
         *,
         max_workers: int = 3,
         raise_on_error: bool = False,
+        clean: bool = True,
     ) -> "MEFScraper[DF]":
         """
         Ejecuta el scraping para un año o para varios.
@@ -128,6 +130,10 @@ class MEFScraper(Generic[DF]):
             raise_on_error: Si es True, lanza un error al final cuando algún año
                 falló. Los resultados parciales quedan disponibles en `runs`,
                 `errors` y `result`.
+            clean: Si es True (por defecto), limpia el DataFrame final con CCleaner
+                (separa códigos y descripciones, normaliza nombres y convierte
+                columnas numéricas). Usa False para obtener los datos tal como
+                vienen del MEF.
 
         Returns:
             La misma instancia con `result` (DataFrame combinado), `runs`
@@ -152,15 +158,26 @@ class MEFScraper(Generic[DF]):
                 self.task_id = tasks[years[0]]
                 self._run_single(years[0])
                 self.runs = {years[0]: self}
-                return self
+            else:
+                self._run_multi(
+                    years,
+                    progress=progress,
+                    tasks=tasks,
+                    max_workers=max_workers,
+                    raise_on_error=raise_on_error,
+                )
 
-            return self._run_multi(
-                years,
-                progress=progress,
-                tasks=tasks,
-                max_workers=max_workers,
-                raise_on_error=raise_on_error,
-            )
+        if clean:
+            self._df_narwhals = CCleaner(self._df_narwhals).clean()
+
+        return self
+
+    def _clean_dataframe(self) -> DF:
+        """
+        Limpia el DataFrame extraído (separa códigos y descripciones, normaliza
+        nombres y convierte columnas numéricas) y lo devuelve en el backend nativo.
+        """
+        return CCleaner(self._df_narwhals).clean().to_native()
 
     @staticmethod
     def _new_progress() -> Progress:
