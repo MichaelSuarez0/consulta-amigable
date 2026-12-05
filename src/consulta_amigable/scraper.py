@@ -506,7 +506,10 @@ class MEFScraper(Generic[DF]):
             MefSession con la sesión, los estados y el dataframe iniciales
         """
         client = httpx2.Client()
-        response = client.get(url, timeout=10)
+        try:
+            response = client.get(url, timeout=10)
+        except httpx2._exceptions.ConnectError:
+            raise ConnectionError("Verifica tu conexión a internet")
         soup = BeautifulSoup(response.text, "html.parser")
         df = html_table_to_dataframe(
             soup, columns=columns, convert=convert, backend=backend
