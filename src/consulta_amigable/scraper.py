@@ -50,7 +50,6 @@ class MEFScraper(Generic[DF]):
         backend: Literal["pandas"] = "pandas",
         tipo: Literal["gasto", "ingreso"] = "gasto",
         act_proy: Literal["ActProy", "Actividad", "Proyecto"] = "ActProy",
-        master_dir_save: str = "./data/mef/",
         convert_numeric: bool = True,
     ) -> None: ...
 
@@ -61,7 +60,6 @@ class MEFScraper(Generic[DF]):
         backend: Literal["polars"] = "polars",
         tipo: Literal["gasto", "ingreso"] = "gasto",
         act_proy: Literal["ActProy", "Actividad", "Proyecto"] = "ActProy",
-        master_dir_save: str = "./data/mef/",
         convert_numeric: bool = True,
     ) -> None: ...
 
@@ -71,7 +69,6 @@ class MEFScraper(Generic[DF]):
         backend: Literal["pandas", "polars"] = "pandas",
         tipo: Literal["gasto", "ingreso"] = "gasto",
         act_proy: Literal["ActProy", "Actividad", "Proyecto"] = "ActProy",
-        master_dir_save: str = "./data/mef/",
         convert_numeric: bool = True,
     ) -> None:
         if tipo not in ("gasto", "ingreso"):
@@ -87,7 +84,6 @@ class MEFScraper(Generic[DF]):
         self.tipo: Literal["gasto", "ingreso"] = tipo
         self.backend: Literal["pandas", "polars"] = backend
         self.steps = wk.p_steps
-        self.master_dir_save = Path(master_dir_save)
         self.act_proy = act_proy
         self.convert_numeric = convert_numeric
 
@@ -224,7 +220,6 @@ class MEFScraper(Generic[DF]):
             tipo=self.tipo,
             backend=self.backend,
             steps=self.steps,
-            master_dir_save=self.master_dir_save,
             act_proy=self.act_proy,
             convert_numeric=self.convert_numeric,
             years=[],
@@ -531,6 +526,3 @@ class MEFScraper(Generic[DF]):
         # obtnemos la metadata configurada para ese anño
         self.config = Config(range(1, 2), url, config.columns)
         self.year = year
-        # Directorio específico del año
-        self.save_dir = self.master_dir_save / self.tipo / str(year)
-        self.save_dir.mkdir(parents=True, exist_ok=True)
