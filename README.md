@@ -143,10 +143,10 @@ steps = [
 scraper = MEFScraper(steps)
 result = scraper.run(2023)
 
-print(result.result)
+print(result.df)
 ```
 
-`result.result` es un DataFrame con las columnas de ejecución presupuestal para cada departamento.
+`result.df` es un DataFrame con las columnas de ejecución presupuestal para cada departamento.
 
 
 ### Elegir gasto o ingreso
