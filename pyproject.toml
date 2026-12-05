@@ -2,6 +2,19 @@
 name = "consulta-amigable"
 version = "0.4.0"
 description = "Add your description here"
+authors = [
+    { name = "Michael Salvador Suárez Patilongo", email = "a20180264@pucp.edu.pe" },
+    { name = "Jhon Flores Rojas", email = "fr.jhonk@gmail.com" },
+]
+keywords = [
+    "peru",
+    "mef",
+    "consulta-amigable",
+    "siaf",
+    "open-data",
+    "pandas",
+    "polars",
+]
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -34,14 +47,12 @@ pandas = ["pandas>=3.0.5"]
 polars = ["polars>=1.43.0"]
 
 [project.urls]
-Repository = "https://github.com/c2-circulo-desarrolladores/consulta-amigable"
-Changelog = "https://github.com/c2-circulo-desarrolladores/consulta-amigable/blob/main/CHANGELOG.md"
+Repository = "https://github.com/MichaelSuarez0/consulta-amigable"
+Changelog = "https://github.com/MichaelSuarez0/consulta-amigable/blob/main/CHANGELOG.md"
+Issues = "https://github.com/MichaelSuarez0/consulta-amigable"
 
 [dependency-groups]
-dev = [
-    "pytest>=9.2.0",
-    "ruff",
-]
+dev = ["pytest>=9.2.0", "ruff"]
 
 test = ["pandas>=3.0.5", "polars>=1.43.0", "pytest"]
 
@@ -57,9 +68,7 @@ tag_format = "v$version"
 annotated_tag = true
 bump_message = "bump: version $current_version → $new_version"
 major_version_zero = true
-post_bump_hooks = [
-    "git push origin HEAD --follow-tags",
-]
+post_bump_hooks = ["git push origin HEAD --follow-tags"]
 
 [tool.ruff.lint]
 select = ["F", "I", "E"]
