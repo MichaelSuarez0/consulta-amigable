@@ -328,20 +328,21 @@ class MEFScraper(Generic[DF]):
         frames = [
             self.runs[year]._df_narwhals
             for year in sorted(self.runs)
-            if self.runs[year]._df_narwhals is not None
+            if getattr(self.runs[year], "_df_narwhals", None) is not None
         ]
-        self._df_narwhals = nw.concat(frames)
 
         if self.errors:
             self._report_errors()
-            if raise_on_error:
+            if raise_on_error or not frames:
                 details = "; ".join(
-                    f"{year}: {exc}" for year, exc in sorted(self.errors.items())
+                    f"{year}: {type(exc).__name__}: {exc}"
+                    for year, exc in sorted(self.errors.items())
                 )
                 raise RuntimeError(
                     f"Fallaron {len(self.errors)} año(s) de {len(years)}: {details}"
-                )
+                ) from next(iter(self.errors.values()))
 
+        self._df_narwhals = nw.concat(frames) 
         return self
 
     def _report_errors(self) -> None:
