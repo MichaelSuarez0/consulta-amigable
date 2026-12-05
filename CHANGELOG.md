@@ -1,3 +1,31 @@
+## [0.4.0] - 2026-12-05
+
+### 🚀 Features
+
+- **(cleaner)** Añade boceto para limpieza de dataframes - ([7f00930](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/7f00930f00cc8c757129e726fafa9ca7903e00f9))
+- Agregar limpiador de dataframes luego de scrapear ([#8](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/issues/8)) - ([2293cf1](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/2293cf152a7aa94df40e542976b3fc64bedf8329))
+- **(scraper)** Workers por defecto 3 -> 4 - ([a5c69a3](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/a5c69a323b75d11ddafe24883873b4d9134036a6))
+
+### 🐛 Bug Fixes
+
+- Borra master_dir_save - ([53c1455](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/53c14553bb677088809a0490f2750484e121543c))
+- **(cleaner)** Añade compatibilidad entre ubigeos_peru y series de narwhals - ([0207da2](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/0207da2ab4c89f53e8f6c269a972245f12c32737))
+- **(cleaner)** Convierte columna year a int16 - ([3905f93](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/3905f93e51e2a963c5fa8628676e7f072658501e))
+
+### 📚 Documentation
+
+- **(README)** Añade enlaces - ([bd5f0dd](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/bd5f0dd66ef1b0ae2b070992073b6c687145f88e))
+- Cambia MEFScraper().result -> MEFScraper().df - ([14cc012](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/14cc01233110716b3c7191f83fc21164c09b05df))
+- **(README)** Actualiza README con los nuevos cambios - ([d71242f](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/d71242fdb40ff8e132c4abefd09761442392ed59))
+
+### 🧪 Testing
+
+- Añade test_cleaner que compara archivo raw y limpio - ([412c73d](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/412c73d4599409bec56c9e2b4fef33972a23f8d7))
+
+### ⚙️ Miscellaneous Tasks
+
+- Añadir ubigeos_peru como dependencia - ([b3a1b32](https://github.com/c2-circulo-desarrolladores/consulta-amigable.git/commit/b3a1b32a32d9d2a7b38a3c2443902ab7eea4f97d))
+
 ## [0.3.0] - 2026-11-28
 
 ### 🚀 Features
