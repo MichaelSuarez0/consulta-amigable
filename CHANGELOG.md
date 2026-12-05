@@ -1,3 +1,14 @@
+## [0.4.1] - 2026-12-05
+
+### 📚 Documentation
+
+- Añadir metadata en el pyproject.toml - ([1bedb4f](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/1bedb4f3ab493f25ac5f45642a79683972dad330))
+- Actualizar cliff.toml y regenerar CHANGELOG - ([10d749e](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/10d749e67c5acd6d84e0b9b5154bf37f2e7636af))
+
+### ⚙️ Miscellaneous Tasks
+
+- Añadir workflow para publicar a PyPI - ([59a49c3](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/59a49c349df11e5504ab051286644f6bff62e59a))
+
 ## [0.4.0] - 2026-12-05
 
 ### 🚀 Features
