@@ -1,7 +1,9 @@
+import re
 from pathlib import Path
 
-import ubigeos_peru as ubg
 import narwhals as nw
+import ubigeos_peru as ubg
+
 
 class CCleaner:
     encabezados = [
@@ -28,12 +30,18 @@ class CCleaner:
             max_splits = len(new_cols) - 1
 
         # Dividir la columna y asignar a las nuevas columnas
-        self.df[new_cols] = (
-            self.df.pop(source_col)
-            .str.split(delimiter, n=max_splits, expand=True)
-            .apply(lambda x: x.str.strip())
-            .astype(str)
-        )
+        partes = [
+            [str(p).strip() for p in re.split(delimiter, str(v), maxsplit=max_splits)]
+            for v in self.df.get_column(source_col).to_list()
+        ]
+        self.df = self.df.drop(source_col)
+        for i, nombre in enumerate(new_cols):
+            valores = [p[i] if i < len(p) else "nan" for p in partes]
+            self.df = self.df.with_columns(
+                nw.new_series(
+                    nombre, valores, nw.String, backend=self.df.implementation
+                )
+            )
 
         return self.df
 
@@ -42,31 +50,32 @@ class CCleaner:
         """
         Limpia múltiples columnas numéricas eliminando comas y convierte a tipo numérico.
         """
-        df = df.apply(
-            lambda col: nw.to_numeric(
-                col.astype(str).str.replace(",", ""), errors="coerce"
-            )
+        df = df.select(
+            nw.all()
+            .cast(nw.String)
+            .str.replace_all(",", "", literal=True)
+            .cast(nw.Float64)
         )
         return df
 
     def normalize_dep_column(self):
         for col in self.df.columns:
             if col.lower() in "departamento" or "departamento" in col.lower():
-                self.df[col] = self.df[col].apply(lambda x: str(x).strip())
-                self.df[col] = ubg.validate_departamento(
-                    self.df[col], on_error="capitalize"
+                s = self.df[col].cast(nw.String).str.strip_chars()
+                self.df = self.df.with_columns(
+                    ubg.validate_departamento(s, on_error="capitalize")
                 )
 
             elif col.lower() in "provincia" or "provincia" in col.lower():
-                self.df[col] = self.df[col].apply(lambda x: str(x).strip())
-                self.df[col] = ubg.validate_provincia(
-                    self.df[col], on_error="capitalize"
+                s = self.df[col].cast(nw.String).str.strip_chars()
+                self.df = self.df.with_columns(
+                    ubg.validate_provincia(s, on_error="capitalize")
                 )
 
             elif col.lower() in "distrito" or "distrito" in col.lower():
-                self.df[col] = self.df[col].apply(lambda x: str(x).strip())
-                self.df[col] = ubg.validate_distrito(
-                    self.df[col], on_error="capitalize"
+                s = self.df[col].cast(nw.String).str.strip_chars()
+                self.df = self.df.with_columns(
+                    ubg.validate_distrito(s, on_error="capitalize")
                 )
 
     def save_data(self):
@@ -76,17 +85,17 @@ class CCleaner:
         guardado = False
         while not guardado:
             try:
-                self.df.to_excel(self.output_path, index=False)
+                self.df.to_pandas().to_excel(self.output_path, index=False)
                 guardado = True
             except PermissionError:
-                logger.warning(
+                print(
                     f"No se puede guardar el archivo porque está abierto: {self.output_path}"
                 )
                 input(
                     "-> Presiona enter en la terminal cuando hayas cerrado el archivo para intentar de nuevo: "
                 )
 
-        logger.info(f"Datos guardados correctamente como {self.output_path}")
+        print(f"Datos guardados correctamente como {self.output_path}")
 
     def clean(self):
         """
@@ -97,11 +106,11 @@ class CCleaner:
         """
 
         if "Departamento (Meta)" in list(self.df.columns):
-            self.df = self.df.rename(columns={"Departamento (Meta)": "Departamento"})
+            self.df = self.df.rename({"Departamento (Meta)": "Departamento"})
 
         empty_cols = [col for col in self.df.columns if col == ""]
         if empty_cols:
-            self.df.drop(columns=empty_cols, inplace=True)
+            self.df = self.df.drop(*empty_cols)
 
         # Aplicar split de columnas y mantener el orden
         columnas_nuevas = []
@@ -121,12 +130,13 @@ class CCleaner:
         ]
 
         # Reordenar: Primera columna original → columnas del split → otras columnas
-        self.df = self.df[primera_columna + columnas_nuevas + columnas_restantes]
+        self.df = self.df.select(primera_columna + columnas_nuevas + columnas_restantes)
 
         # 2. Normalizar nombres de departamentos y provincias
         self.normalize_dep_column()
         # 1. Convertir las últimas 8 columnas a numéricas
-        self.df.iloc[:, -8:] = self.convert_to_numeric(self.df.iloc[:, -8:])
+        numericas = self.convert_to_numeric(self.df.select(self.df.columns[-8:]))
+        self.df = self.df.with_columns(*[numericas[c] for c in numericas.columns])
 
         # Guardar archivo procesado
         self.save_data()
