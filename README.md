@@ -25,12 +25,12 @@ El paquete **`consulta_amigable`** ofrece una API de Python no oficial para auto
 
 - ✅ **Flujo de trabajo declarativo**: describe los pasos de navegación en Python simple; el scraper se encarga de las peticiones HTTP, el parseo de HTML y la paginación.
 - ✅ **Gasto e ingreso**: consulta ambos conjuntos de datos.
-- ✅ **Soporte multianual**: datos desde 2009 hasta el presente, con detección automática de la versión de la plataforma (v4 → v7).
+- ✅ **Soporte multianual**: datos desde 2009 hasta el presente, con detección automática de la versión de la plataforma (v4 → v7). Varios años en una sola llamada, en paralelo.
+- ✅ **Limpieza automática de datos**: separa códigos y descripciones, normaliza nombres de departamentos, provincias y distritos, y convierte las cifras a numérico. Se puede desactivar con `clean=False`.
 - ✅ **Filtrado difuso de filas**: usa fragmentos de texto para coincidir filas sin necesitar el texto exacto.
 - ✅ **Soporte del panel de búsqueda**: maneja tablas grandes (400+ filas) mediante la API de búsqueda integrada del MEF.
-- ✅ **Salida compatible con pandas y polars**: los resultados se devuelven como DataFrames de narwhals listos para analizar.
-- 🔜 **Guardado parcial**: guarda el progreso en disco durante el scraping _(próximamente)_.
-- 🔜 **Barras de progreso**: retroalimentación visual para flujos largos _(próximamente)_.
+- ✅ **Salida compatible con pandas y polars**: `.df` devuelve un DataFrame nativo de pandas o polars (internamente se usa narwhals).
+- ✅ **Barras de progreso**: retroalimentación visual para flujos largos, con una barra por año.
 
 
 ## Instalación
@@ -65,6 +65,8 @@ df.to_csv(data_dir / "gobiernos_regionales_2026.csv", index=False)
 print(df.head())
 ```
 
+> Por defecto, `.df` devuelve los datos **ya limpios**. Consulta [Limpieza de datos](#limpieza-de-datos) para ver qué cambia y cómo obtener los datos tal como los entrega el MEF.
+
 
 ## Estructura del módulo
 
@@ -80,7 +82,9 @@ consulta_amigable/
 ├── steps/
 │   ├── click.py         # Primitivas Rows, ClickBtn, Search y SavePartial
 │   └── workflow.py      # Parser de Workflow — convierte listas planas en Step
-└── utils/               # Helpers internos de HTTP, HTML y parseo (no API pública)
+└── utils/
+    ├── df_cleaner.py    # CCleaner — limpieza del DataFrame (usado por run(clean=True))
+    └── ...              # Helpers internos de HTTP, HTML y parseo (no API pública)
 ```
 
 
@@ -90,6 +94,8 @@ consulta_amigable/
 - [Concepto básico: pasos](#concepto-básico-pasos): cómo se modela la navegación del MEF.
 - [Tu primera consulta](#tu-primera-consulta): ejemplo completo desde cero.
 - [Elegir gasto o ingreso](#elegir-gasto-o-ingreso): cambia entre gasto e ingreso.
+- [Varios años](#varios-años): consulta varios años en una sola llamada.
+- [Limpieza de datos](#limpieza-de-datos): qué hace `clean=True` y cómo desactivarlo.
 - [Filtrar filas](#filtrar-filas): filtrado difuso con `Rows`.
 - [La bandera `as_column`](#la-bandera-as_column): controla las columnas de metadata.
 - [Manejar tablas grandes con `Search`](#manejar-tablas-grandes-con-search): usa el buscador del MEF.
@@ -102,7 +108,7 @@ consulta_amigable/
 
 Esta guía te acompaña en la instalación de `consulta-amigable` y en la ejecución de tu primera consulta al MEF en menos de cinco minutos.
 
-Las dependencias principales (`httpx2`, `beautifulsoup4`, `narwhals`, `requests` y `rich`) se instalan automáticamente. Para trabajar con los DataFrames, instala el backend que prefieras, por ejemplo `pandas` o `polars`.
+Las dependencias principales (`httpx2`, `beautifulsoup4`, `narwhals`, `rich` y `ubigeos_peru`) se instalan automáticamente. Para trabajar con los DataFrames, instala el backend que prefieras, por ejemplo `pandas` o `polars`.
 
 
 ### Concepto básico: pasos
@@ -157,6 +163,74 @@ Por defecto, `MEFScraper` consulta **gasto**. Para consultar **ingreso**:
 scraper = MEFScraper(steps, tipo="ingreso")
 ```
 
+
+### Varios años
+
+`run` acepta un año o cualquier iterable de años (lista, tupla, `range`, ...). Con varios años, cada año se ejecuta en su propia sesión y en paralelo, con una barra de progreso por año. El resultado es un único DataFrame con todos los años concatenados:
+
+```python
+scraper = MEFScraper(steps).run([2023, 2024, 2025], max_workers=4)
+
+df = scraper.df         # todos los años en un solo DataFrame
+scraper.runs            # {año: MEFScraper} con el resultado de cada año
+scraper.errors          # {año: excepción} de los años que fallaron
+```
+
+| Parámetro | Por defecto | Descripción |
+|---|---|---|
+| `max_workers` | `4` | Máximo de hilos cuando se pasan varios años. Evita valores altos para no saturar el portal del MEF. |
+| `raise_on_error` | `False` | Si es `True`, lanza un error al final cuando algún año falló. Si es `False`, los años que fallaron quedan en `errors` y el resto se devuelve igual. |
+
+
+### Limpieza de datos
+
+Los datos del MEF llegan con códigos y descripciones pegados en una misma celda (por ejemplo `"01: AMAZONAS"` o `"11: SALUD"`) y con nombres en mayúsculas y sin tildes. Por defecto, `run()` limpia el DataFrame final al terminar, una sola vez, aunque hayas pedido varios años.
+
+```python
+MEFScraper(steps).run(2025)                # limpio (por defecto)
+MEFScraper(steps).run(2025, clean=False)   # tal como lo entrega el MEF
+```
+
+La limpieza hace lo siguiente:
+
+1. **Separa código y descripción.** Las columnas con formato `"código: descripción"` se dividen en dos o más columnas, y la original desaparece:
+
+   | Columna original | Columnas resultantes |
+   |---|---|
+   | `Departamento` | `UBI_DPTO`, `Departamento` |
+   | `Provincia` | `UBI_PROV`, `Provincia` |
+   | `Municipalidad` | `UBI_DIST`, `COD_SIAF`, `Municipalidad` |
+   | `Sector` | `COD_SEC`, `Sector` |
+   | `Pliego` | `COD_PLI`, `Pliego` |
+   | `Unidad Ejecutora` | `UE`, `SEC_EJEC`, `Unidad Ejecutora` |
+
+   Solo se dividen las columnas que existan en tu consulta. Los códigos quedan como texto, así que se conservan los ceros iniciales (`"01"`).
+
+2. **Reordena las columnas.** Primero las columnas separadas, en el orden de la tabla anterior, y después el resto.
+
+3. **Normaliza nombres geográficos.** Los departamentos, provincias y distritos se validan con [`ubigeos_peru`](https://github.com/MichaelSuarez0/ubigeos_peru) (`SAN MARTIN` → `San Martín`, `ANCASH` → `Áncash`). Los nombres que no están en el diccionario no generan error: se devuelven capitalizados (por ejemplo `Exterior`).
+
+4. **Convierte las cifras a numérico.** Las últimas 8 columnas se convierten a decimal, quitando las comas de miles. Las que no se puedan convertir (por ejemplo `TipoGobierno`) se dejan sin cambios. La columna `year` se convierte directamente a entero de 16 bits (`Int16`).
+
+#### Ejemplo: sin limpieza vs. con limpieza
+
+**Sin limpieza** (`clean=False`):
+ 
+| DepartamentoMeta | pia | pim | devengado | year | TipoGobierno | Sector |
+|---|---|---|---|---|---|---|
+| 01: AMAZONAS | 152246307.0 | 27604803.0 | 27602503.0 | 2025 | E: GOBIERNO NACIONAL | 11: SALUD |
+| 02: ANCASH | 171409675.0 | 89760570.0 | 89680154.0 | 2025 | E: GOBIERNO NACIONAL | 11: SALUD |
+| 03: APURIMAC | 200179296.0 | 159750886.0 | 159541667.0 | 2025 | E: GOBIERNO NACIONAL | 11: SALUD |
+ 
+**Con limpieza** (`clean=True`, por defecto):
+ 
+| UBI_DPTO | Departamento | COD_SEC | Sector | pia | pim | devengado | year | TipoGobierno |
+|---|---|---|---|---|---|---|---|---|
+| 01 | Amazonas | 11 | SALUD | 152246307.0 | 27604803.0 | 27602503.0 | 2025 | E: GOBIERNO NACIONAL |
+| 02 | Áncash | 11 | SALUD | 171409675.0 | 89760570.0 | 89680154.0 | 2025 | E: GOBIERNO NACIONAL |
+| 03 | Apurímac | 11 | SALUD | 200179296.0 | 159750886.0 | 159541667.0 | 2025 | E: GOBIERNO NACIONAL |
+ 
+*(Se omiten algunas columnas para abreviar.)*
 
 ### Filtrar filas
 
@@ -222,7 +296,7 @@ steps = [
     ClickBtn(BTN.MUNICIPALIDAD),
 ]
 
-df = MEFScraper(steps, convert_numeric=True).run(2022).result
+df = MEFScraper(steps, convert_numeric=True).run(2022).df
 print(df)
 ```
 
@@ -230,6 +304,8 @@ print(df)
 ### Próximos pasos
 
 - [Concepto básico: pasos](#concepto-básico-pasos): cómo se modela la navegación.
+- [Varios años](#varios-años): consultas multianuales en paralelo.
+- [Limpieza de datos](#limpieza-de-datos): qué hace `clean=True`.
 - [Filtrar filas](#filtrar-filas): filtrado difuso con `Rows`.
 - [Manejar tablas grandes con `Search`](#manejar-tablas-grandes-con-search): búsqueda en el servidor.
 - [Ejemplo completo](#ejemplo-completo): receta real de scraping.
