@@ -49,14 +49,20 @@ class CCleaner:
         Limpia múltiples columnas numéricas eliminando comas y convierte a tipo numérico.
         Las columnas que no se pueden convertir se dejan sin cambios.
         """
+        tipos_directos = {"year": nw.Int16}  # columnas que se castean directo a su tipo
+
         for col in df.columns:
             try:
-                df = df.with_columns(
-                    nw.col(col)
-                    .cast(nw.String)
-                    .str.replace_all(",", "", literal=True)
-                    .cast(nw.Float64)
-                )
+                if col in tipos_directos:
+                    expr = nw.col(col).cast(tipos_directos[col])
+                else:
+                    expr = (
+                        nw.col(col)
+                        .cast(nw.String)
+                        .str.replace_all(",", "", literal=True)
+                        .cast(nw.Float64)
+                    )
+                df = df.with_columns(expr)
             except (ValueError, nw.exceptions.InvalidOperationError):
                 pass
 
