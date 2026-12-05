@@ -7,6 +7,7 @@ import narwhals as nw
 from bs4 import BeautifulSoup
 
 from consulta_amigable.utils.dependencies import assert_optional_import
+from consulta_amigable.utils.exceptions import TableNotFoundError
 
 _NUMBER_RE = re.compile(r"^[+-]?\d[\d,]*(?:\.\d+)?$")
 
@@ -71,7 +72,11 @@ def html_table_to_dataframe(
     table = soup.find("table", class_="Data")
 
     if table is None:
-        raise ValueError("No se encontró la tabla 'Data' en el HTML")
+        title = soup.title.get_text(strip=True) if soup.title else "sin título"
+        raise TableNotFoundError(
+            f"No se encontró la tabla 'Data' en el HTML (título de la página: {title!r}). "
+            "Prueba con menos `max_workers` o vuelve a intentarlo."
+        )
 
     rows = []
 
