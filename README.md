@@ -2,7 +2,7 @@
 
 # 🏦 MEF — Consulta Amigable del Presupuesto Público
 
-*API de Python no oficial para automatizar la extracción de datos del portal **Consulta Amigable** del Ministerio de Economía y Finanzas (MEF) del Perú.*
+*API de Python no oficial para automatizar la extracción de datos del portal [**Consulta Amigable**](https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx) del Ministerio de Economía y Finanzas (MEF) del Perú.*
 
 [![Python Version](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Package Manager](https://img.shields.io/badge/uv-managed-purple.svg)](https://github.com/astral-sh/uv)
@@ -11,7 +11,7 @@
 </div>
 
 
-El paquete **`consulta_amigable`** ofrece una API de Python no oficial para automatizar la extracción de datos del portal **Consulta Amigable** del Ministerio de Economía y Finanzas (MEF) del Perú. Cubre datos de **gasto** y de **ingreso** desde 2009 en adelante.
+El paquete **`consulta_amigable`** ofrece una API de Python no oficial para automatizar la extracción de datos del portal [**Consulta Amigable**](https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx) del Ministerio de Economía y Finanzas (MEF) del Perú. Cubre datos de **gasto** y de **ingreso** desde 2009 en adelante.
 
 
 ## ¿Qué es la Consulta Amigable?
