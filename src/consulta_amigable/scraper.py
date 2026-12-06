@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import warnings
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from numbers import Integral
@@ -39,6 +40,17 @@ from rich.progress import (
     TextColumn,
     TimeElapsedColumn,
 )
+
+
+def _in_notebook() -> bool:
+    try:
+        from IPython import get_ipython
+
+        ip = get_ipython()
+        return ip is not None and ip.__class__.__name__ == "ZMQInteractiveShell"
+    except ImportError:
+        return False
+
 
 DF = TypeVar("DF", "pl.DataFrame", "pd.DataFrame")
 
@@ -188,6 +200,7 @@ class MEFScraper(Generic[DF]):
             TaskProgressColumn(),
             TimeElapsedColumn(),
             console=console,
+            disable=_in_notebook(),
         )
 
     @staticmethod
@@ -318,7 +331,16 @@ class MEFScraper(Generic[DF]):
                 ): year
                 for year in years
             }
-            for future in as_completed(futures):
+            done = as_completed(futures)
+            if _in_notebook():
+                warnings.warn(
+                    "Se detectó entorno jupyter.\nSe recomienda correr MEFScraper en un archivo .py"
+                )
+                from tqdm import tqdm
+
+                done = tqdm(done, total=len(futures), desc="Años")
+
+            for future in done:
                 year = futures[future]
                 try:
                     self.runs[year] = future.result()
@@ -328,20 +350,21 @@ class MEFScraper(Generic[DF]):
         frames = [
             self.runs[year]._df_narwhals
             for year in sorted(self.runs)
-            if self.runs[year]._df_narwhals is not None
+            if getattr(self.runs[year], "_df_narwhals", None) is not None
         ]
-        self._df_narwhals = nw.concat(frames)
 
         if self.errors:
             self._report_errors()
-            if raise_on_error:
+            if raise_on_error or not frames:
                 details = "; ".join(
-                    f"{year}: {exc}" for year, exc in sorted(self.errors.items())
+                    f"{year}: {type(exc).__name__}: {exc}"
+                    for year, exc in sorted(self.errors.items())
                 )
                 raise RuntimeError(
                     f"Fallaron {len(self.errors)} año(s) de {len(years)}: {details}"
-                )
+                ) from next(iter(self.errors.values()))
 
+        self._df_narwhals = nw.concat(frames)
         return self
 
     def _report_errors(self) -> None:
@@ -505,7 +528,10 @@ class MEFScraper(Generic[DF]):
             MefSession con la sesión, los estados y el dataframe iniciales
         """
         client = httpx2.Client()
-        response = client.get(url, timeout=10)
+        try:
+            response = client.get(url, timeout=10)
+        except httpx2._exceptions.ConnectError:
+            raise ConnectionError("Verifica tu conexión a internet")
         soup = BeautifulSoup(response.text, "html.parser")
         df = html_table_to_dataframe(
             soup, columns=columns, convert=convert, backend=backend
