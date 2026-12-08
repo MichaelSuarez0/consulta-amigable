@@ -1,3 +1,20 @@
+## [0.4.2] - 2026-12-08
+
+### 🐛 Bug Fixes
+
+- **(scraper)** Reporta error si todas las extracciones fallaron - ([2a82e73](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/2a82e7365f47875b781f2ccc9601688289cf5975))
+- **(scraper)** Reporta error de conexión a internet - ([369f86c](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/369f86cde191755185aa8532039b52fe4b23649f))
+- **(progress)** Mostrar barra de años con tqdm en entornos Jupyter - ([3e101e3](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/3e101e324ba329954454fbc5b204973679a361dd))
+- Mejora mensaje de error al no encontrar tabla html - ([737ab11](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/737ab11f9d94bb89224264d4244a64901d532a08))
+
+### 📚 Documentation
+
+- **(README)** Añadir badges - ([c57ba91](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/c57ba913f69c5e0f34b29d9537b2a46d12731261))
+
+### 🎨 Styling
+
+- Formatea codigo - ([54522a0](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/54522a0c11afc1ba73f1afa7fb43935f6e83990c))
+
 ## [0.4.1] - 2026-12-05
 
 ### 📚 Documentation
