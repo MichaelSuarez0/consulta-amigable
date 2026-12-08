@@ -7,6 +7,8 @@
 [![Python Version](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Package Manager](https://img.shields.io/badge/uv-managed-purple.svg)](https://github.com/astral-sh/uv)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![PyPI downloads](https://img.shields.io/pypi/dm/consulta-amigable.svg)](https://pypi.org/project/consulta-amigable/)
+[![PyPI version](https://img.shields.io/pypi/v/consulta-amigable.svg)](https://pypi.org/project/consulta-amigable/)
 
 </div>
 

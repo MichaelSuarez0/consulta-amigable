@@ -23,6 +23,7 @@ dependencies = [
     "narwhals>=2.24.0",
     "packaging>=24.0",
     "rich>=15.0.0",
+    "tqdm>=4.70.1",
     "ubigeos-peru>=0.2.3",
 ]
 
@@ -52,7 +53,11 @@ Changelog = "https://github.com/MichaelSuarez0/consulta-amigable/blob/main/CHANG
 Issues = "https://github.com/MichaelSuarez0/consulta-amigable"
 
 [dependency-groups]
-dev = ["pytest>=9.2.0", "ruff"]
+dev = [
+    "polars>=2.2.0",
+    "pytest>=9.2.0",
+    "ruff",
+]
 
 test = ["pandas>=3.0.5", "polars>=1.43.0", "pytest"]
 
