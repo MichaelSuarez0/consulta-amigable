@@ -1,3 +1,18 @@
+## [0.4.3] - 2026-12-08
+
+### 🐛 Bug Fixes
+
+- Year aparece en la tercera columna - ([0ef745d](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/0ef745d5b4d109031ad18563f5b5205b21636161))
+
+### 📚 Documentation
+
+- Añadir ejemplo de ruta con gobiernos regionales - ([37402c1](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/37402c1f9c61bad595b95037859e80ac0398ad9d))
+- **(README)** Mejorar introducción y gancho - ([e49e61a](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/e49e61aba6e1aad37e86d1107cafcb7f10cf1af3))
+
+### 🧪 Testing
+
+- Actualiza tests para verificar nuevo orden de columnas - ([28ed8e4](https://github.com/MichaelSuarez0/consulta-amigable.git/commit/28ed8e4080e3d961dee6b8348c8b3f5a3c23a338))
+
 ## [0.4.2] - 2026-12-08
 
 ### 🐛 Bug Fixes
