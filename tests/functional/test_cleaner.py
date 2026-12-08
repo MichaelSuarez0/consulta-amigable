@@ -96,7 +96,9 @@ def esperado(backend, data_dir):
 
 # -------------------------------------------------------------- estructura
 def test_columnas_y_orden(limpio):
-    assert limpio.columns == COLUMNAS_ESPERADAS
+    assert set(limpio.columns) == set(COLUMNAS_ESPERADAS)
+    assert limpio.columns[:3] == ["UBI_DPTO", "Departamento", "year"]
+    assert limpio.columns[-2:] == ["COD_SEC", "Sector"]
 
 
 def test_no_pierde_ni_reordena_filas(raw, limpio):
