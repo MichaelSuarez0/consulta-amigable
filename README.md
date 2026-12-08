@@ -13,14 +13,11 @@
 </div>
 
 
-El paquete **`consulta_amigable`** ofrece una API de Python no oficial para automatizar la extracción de datos del portal [**Consulta Amigable**](https://apps5.mineco.gob.pe/transparencia/Navegador/default.aspx) del Ministerio de Economía y Finanzas (MEF) del Perú. Cubre datos de **gasto** y de **ingreso** desde 2009 en adelante.
-
-
 ## ¿Qué es la Consulta Amigable?
 
 [Consulta Amigable](https://apps5.mineco.gob.pe/transparencia/Navegador/Navegar_7.aspx) es el portal de transparencia pública del MEF, donde ciudadanos e investigadores pueden explorar la ejecución presupuestal del Perú. Expone una interfaz jerárquica que permite navegar por niveles de gobierno, regiones geográficas, categorías presupuestales y más.
 
-`consulta_amigable` reemplaza la navegación manual de clics con una **API declarativa basada en pasos** que refleja el flujo de interacción humana.
+La librería `consulta_amigable` reemplaza la navegación manual de clics con una **API declarativa basada en pasos** que refleja el flujo de interacción humana. Escribe tu ruta en Python, escoge los años, y obtén `DataFrame` limpio, listo para tus análisis. Sin clics manuales, y reproducible cada vez que lo corras. 
 
 
 ## Características principales
@@ -115,7 +112,7 @@ Las dependencias principales (`httpx2`, `beautifulsoup4`, `narwhals`, `rich` y `
 
 ### Concepto básico: pasos
 
-El portal del MEF funciona como un navegador de tipo drill-down: haces clic en un botón para cargar una nueva tabla, seleccionas una fila, haces clic en otro botón, y así sucesivamente. `consulta_amigable` modela esto como una **lista plana de pares alternados `Rows` → `ClickBtn`** que el parser de `Workflow` convierte internamente en objetos `Step`.
+El portal del MEF funciona como un navegador de tipo drill-down: haces clic en un botón para cargar una nueva tabla, seleccionas una fila, haces clic en otro botón, y así sucesivamente. `consulta_amigable` modela esto como una **lista plana de pares alternados `Rows` → `ClickBtn`**, convertidos internamente en objetos `Step`.
 
 ```
 [Rows(filtro), ClickBtn(botón), Rows(filtro), ClickBtn(botón), ...]
@@ -180,7 +177,7 @@ scraper.errors          # {año: excepción} de los años que fallaron
 
 | Parámetro | Por defecto | Descripción |
 |---|---|---|
-| `max_workers` | `4` | Máximo de hilos cuando se pasan varios años. Evita valores altos para no saturar el portal del MEF. |
+| `max_workers` | `4` | Máximo de hilos cuando se pasan varios años. Evita valores altos (más de 6) para no saturar el portal del MEF, lo que podría generar que falle la extracción de algunos años. |
 | `raise_on_error` | `False` | Si es `True`, lanza un error al final cuando algún año falló. Si es `False`, los años que fallaron quedan en `errors` y el resto se devuelve igual. |
 
 
@@ -301,6 +298,12 @@ steps = [
 df = MEFScraper(steps, convert_numeric=True).run(2022).df
 print(df)
 ```
+
+### Agradecimientos
+
+- Gracias a [Jhon Flores](https://github.com/TJhon) y a su librería [PyPeruStats](https://github.com/TJhon/PyPeruStats),
+cuya lógica fue la base para la creación de **consulta-amigable**.
+- Gracias a [AlexEvanan](https://github.com/AlexEvanan) y a su proyecto (Web-Scraping-Consulta-Amigable-MEF)[https://github.com/AlexEvanan/Web-Scraping-Consulta-Amigable-MEF], que fue la motivación para el desarrollo de esta solución.
 
 
 ### Próximos pasos
