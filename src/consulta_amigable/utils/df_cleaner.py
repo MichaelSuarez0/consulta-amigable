@@ -14,6 +14,9 @@ class CCleaner:
         ("Unidad Ejecutora", ["UE", "SEC_EJEC", "Unidad Ejecutora"], "-|:"),
     ]
 
+    # Columnas separadas que se quedan al inicio; el resto de separadas va al final
+    SPLIT_AL_INICIO = {"Departamento", "Provincia", "Municipalidad"}
+
     def __init__(self, df: nw.DataFrame):
         self.df = df
         self.df_clean: nw.DataFrame
@@ -22,7 +25,7 @@ class CCleaner:
         self, source_col: str, new_cols: list[str], delimiter: str, max_splits=None
     ):
         """
-        Divide una columna en dos nuevas columnas eliminando la original.
+        Divide una columna en dos o más columnas nuevas eliminando la original.
         """
         if max_splits is None:
             max_splits = len(new_cols) - 1
@@ -70,7 +73,9 @@ class CCleaner:
 
     def normalize_dep_column(self):
         for col in self.df.columns:
-            if col.lower() in "departamento" or "departamento" in col.lower():
+            nombre = col.lower()
+
+            if "departamento" in nombre:
                 s = self.df[col].cast(nw.String).str.strip_chars()
                 self.df = self.df.with_columns(
                     nw.from_native(
@@ -79,7 +84,7 @@ class CCleaner:
                     )
                 )
 
-            elif col.lower() in "provincia" or "provincia" in col.lower():
+            elif "provincia" in nombre:
                 s = self.df[col].cast(nw.String).str.strip_chars()
                 self.df = self.df.with_columns(
                     nw.from_native(
@@ -88,7 +93,7 @@ class CCleaner:
                     )
                 )
 
-            elif col.lower() in "distrito" or "distrito" in col.lower():
+            elif "distrito" in nombre:
                 s = self.df[col].cast(nw.String).str.strip_chars()
                 self.df = self.df.with_columns(
                     nw.from_native(
@@ -100,9 +105,12 @@ class CCleaner:
     def clean(self):
         """
         Función principal para procesar los archivos extraídos de Consulta Amigable.
-        - Convierte las últimas 8 columnas a numéricas.
-        - Normaliza los nombres de departamentos, provincias o distritos si existen (SAN MARTIN -> San Martín)
-        - Guarda los datos procesados en un nuevo archivo.
+        - Separa código y descripción de las columnas que lo requieran.
+        - Departamento, Provincia y Municipalidad se quedan al inicio;
+          Sector, Pliego y Unidad Ejecutora separados van al final.
+        - Normaliza los nombres de departamentos, provincias o distritos si existen
+          (SAN MARTIN -> San Martín).
+        - Convierte las últimas 8 columnas "restantes" a numéricas.
         """
 
         if "DepartamentoMeta" in list(self.df.columns):
@@ -112,32 +120,45 @@ class CCleaner:
         if empty_cols:
             self.df = self.df.drop(*empty_cols)
 
-        # Aplicar split de columnas y mantener el orden
-        columnas_nuevas = []
         primera_columna = [
             c for c in [self.df.columns[0]] if c not in [e[0] for e in self.encabezados]
         ]
-        for source_col, new_cols, delimiter in self.encabezados:
-            if source_col in list(
-                self.df.columns
-            ):  # TODO: Verificar que los nombres de las columnas raw estén tal cual
-                self.df = self._split_column(source_col, new_cols, delimiter)
-                columnas_nuevas.extend(new_cols)
 
-        # Obtener columnas restantes (las que no fueron afectadas por el split)
+        # Aplicar split de columnas, separando las que van al inicio y al final
+        columnas_inicio = []  # Departamento, Provincia, Municipalidad
+        columnas_final = []  # Sector, Pliego, Unidad Ejecutora
+        for source_col, new_cols, delimiter in self.encabezados:
+            if source_col in list(self.df.columns):
+                self.df = self._split_column(source_col, new_cols, delimiter)
+                if source_col in self.SPLIT_AL_INICIO:
+                    columnas_inicio.extend(new_cols)
+                else:
+                    columnas_final.extend(new_cols)
+
+        # Columnas que no fueron afectadas por el split
         columnas_restantes = [
             col
             for col in self.df.columns
-            if col not in primera_columna + columnas_nuevas
+            if col not in primera_columna + columnas_inicio + columnas_final
         ]
 
-        # Reordenar: Primera columna original → columnas del split → otras columnas
-        self.df = self.df.select(primera_columna + columnas_nuevas + columnas_restantes)
+        # Reordenar: primera columna -> split geográfico -> resto -> split al final
+        orden = primera_columna + columnas_inicio + columnas_restantes + columnas_final
 
-        # 2. Normalizar nombres de departamentos y provincias
+        # "year" siempre en la columna 3 (posición 2, contando desde 0)
+        if "year" in orden:
+            orden.remove("year")
+            orden.insert(min(2, len(orden)), "year")
+
+        self.df = self.df.select(orden)
+
+        # Normalizar nombres de departamentos, provincias y distritos
         self.normalize_dep_column()
-        # 1. Convertir las últimas 8 columnas a numéricas
-        numericas = self.convert_to_numeric(self.df.select(self.df.columns[-8:]))
+
+        # Las numéricas salen de las columnas "restantes", nunca de las separadas,
+        # así se conservan los ceros iniciales de códigos como "01" o "05"
+        cols_numericas = columnas_restantes[-8:]
+        numericas = self.convert_to_numeric(self.df.select(cols_numericas))
         self.df_clean = self.df.with_columns(*[numericas[c] for c in numericas.columns])
 
         return self.df_clean
