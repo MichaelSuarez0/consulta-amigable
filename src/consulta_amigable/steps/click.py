@@ -17,10 +17,15 @@ class OnMissing(str, Enum):
 class Rows:
     """
     rows: mediante regex se busca entre las filas dentro de la tabla "data" si contienen alguno elemento dentro del row y sirve para filtrar solo esas filas, una lista vacia representa que se recorrera todas las filas de "data"
+    tambien acepta un string (ej. Rows("total")), que se normaliza a una lista de un elemento
     """
 
-    rows: list[str] = field(default_factory=list)
+    rows: list[str] | str = field(default_factory=list)
     on_missing = OnMissing.RECORD
+
+    def __post_init__(self):
+        if isinstance(self.rows, str):
+            self.rows = [self.rows]
 
 
 @dataclass
