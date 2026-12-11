@@ -1,3 +1,9 @@
+## [0.4.6] - 2026-12-11
+
+### 🐛 Bug Fixes
+
+- Debugea error de conexión por bloqueo de red - ([d2c1768](https://github.com/MichaelSuarez0/consulta-amigable/commit/d2c1768c4f209b6d85b2d8b9afa431cd418d191d))
+
 ## [0.4.5] - 2026-12-11
 
 ### 📚 Documentation
