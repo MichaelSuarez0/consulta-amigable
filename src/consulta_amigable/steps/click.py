@@ -43,12 +43,16 @@ class Rows:
         []
     """
 
-    rows: list[str] | str = field(default_factory=list)
+    rows: list[str] = field(default_factory=list)
     on_missing = OnMissing.RECORD
 
-    def __post_init__(self):
-        if isinstance(self.rows, str):
-            self.rows = [self.rows]
+    def __init__(self, rows: list[str] | str | None = None) -> None:
+        if rows is None:
+            self.rows = []
+        elif isinstance(rows, str):
+            self.rows = [rows]
+        else:
+            self.rows = list(rows)
 
 
 @dataclass

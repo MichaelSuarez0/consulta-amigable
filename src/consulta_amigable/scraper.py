@@ -179,8 +179,8 @@ class MEFScraper(Generic[DF]):
                 vienen del MEF.
 
         Returns:
-            La misma instancia con `result` (DataFrame combinado), `runs`
-            (instancia por año) y `errors` (excepción por año).
+            self: La misma instancia con `result` (DataFrame combinado), `runs`
+                (instancia por año) y `errors` (excepción por año).
         """
         max_workers = self._validate_max_workers(max_workers)
         years = self._normalize_years(year)

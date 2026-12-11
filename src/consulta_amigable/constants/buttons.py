@@ -1,4 +1,4 @@
-"""ID de los botones de la plataforma de consulta amigable"""
+"""ID de los botones de la plataforma de Consulta Amigable"""
 
 NIVEL_GOBIERNO = "ctl00$CPH1$BtnTipoGobierno"
 SECTOR = "ctl00$CPH1$BtnSector"
