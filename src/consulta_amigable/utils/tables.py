@@ -10,6 +10,14 @@ from consulta_amigable.utils.dependencies import assert_optional_import
 from consulta_amigable.utils.exceptions import TableNotFoundError
 
 _NUMBER_RE = re.compile(r"^[+-]?\d[\d,]*(?:\.\d+)?$")
+_BLOCK_PAGE_MARKERS = (
+    "web filter",
+    "access denied",
+    "blocked",
+    "forbidden",
+    "content filter",
+    "policy violation",
+)
 
 
 def _parse_number(text: str) -> float | None:
@@ -73,6 +81,15 @@ def html_table_to_dataframe(
 
     if table is None:
         title = soup.title.get_text(strip=True) if soup.title else "sin título"
+
+        if any(marker in title.lower() for marker in _BLOCK_PAGE_MARKERS):
+            raise TableNotFoundError(
+                f"La respuesta parece una página de bloqueo de red (título: {title!r}). "
+                "Probablemente estás detrás de un firewall o filtro web (por ejemplo, "
+                "una red universitaria o corporativa) que bloquea el sitio del MEF. "
+                "Prueba desde otra red, como el hotspot del celular"
+            )
+
         raise TableNotFoundError(
             f"No se encontró la tabla 'Data' en el HTML (título de la página: {title!r}). "
             "Prueba con menos `max_workers` o vuelve a intentarlo."
