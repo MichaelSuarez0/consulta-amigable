@@ -15,20 +15,66 @@ class OnMissing(str, Enum):
 
 @dataclass
 class Rows:
-    """
-    rows: mediante regex se busca entre las filas dentro de la tabla "data" si contienen alguno elemento dentro del row y sirve para filtrar solo esas filas, una lista vacia representa que se recorrera todas las filas de "data"
+    """Filtra las filas de la tabla de resultados del MEF antes de hacer clic.
+
+    Cada fila visible se conserva si su texto contiene al menos uno de los
+    fragmentos indicados. La comparación se hace sobre el texto en minúsculas
+    y los fragmentos se tratan como texto literal, por lo que conviene
+    escribirlos en minúsculas (``"lima"`` y no ``"Lima"``). Un filtro vacío
+    recorre todas las filas disponibles.
+
+    Attributes:
+        rows: Fragmentos de texto usados como filtro. Acepta una lista
+            (``Rows(["ica", "junin"])``) o un único string
+            (``Rows("total")``), que se normaliza internamente a
+            ``["total"]``. Una lista vacía (``Rows()``) recorre todas las
+            filas.
+        on_missing: Comportamiento a seguir cuando el filtro no encuentra
+            filas. Es un atributo de clase con valor ``OnMissing.RECORD``, no
+            forma parte del constructor y todavía no se aplica durante el
+            scraping.
+
+    Example:
+        >>> Rows("total").rows
+        ['total']
+        >>> Rows(["ica", "junin"]).rows
+        ['ica', 'junin']
+        >>> Rows().rows
+        []
     """
 
-    rows: list[str] = field(default_factory=list)
+    rows: list[str] | str = field(default_factory=list)
     on_missing = OnMissing.RECORD
+
+    def __post_init__(self):
+        if isinstance(self.rows, str):
+            self.rows = [self.rows]
 
 
 @dataclass
 class ClickBtn:
-    """
-    button: id del boton al que se dara "click" (uno puede  utilizar string que sale despues de inspeccionar la pagina de la web (f12) luego redirigir el mouse al boton que se quiere simular, ubicar la fila y extraer la propiedad name de la etiqueta))
-    as_column: permite generar columas adicionales que peremiten identificar correctamente al workflow realizado
-    name: es el nombre de la columna que se creara, para identificar (se genera automaticamente basandose en el button)
+    """Representa un clic sobre un botón de la interfaz de Consulta Amigable.
+
+    Junto con ``Rows`` forma un bloque del workflow: primero se filtran las
+    filas y luego se hace clic en el botón indicado para avanzar al siguiente
+    nivel de la navegación.
+
+    Attributes:
+        button: Identificador del botón, tomado de la propiedad ``name`` de la
+            etiqueta al inspeccionar la página (F12). Normalmente es una de
+            las constantes de ``BTN``, por ejemplo
+            ``BTN.NIVEL_GOBIERNO`` (``"ctl00$CPH1$BtnTipoGobierno"``).
+        as_column: Si es ``True`` (por defecto), el valor de la fila
+            seleccionada en este paso se guarda como columna adicional con el
+            nombre del botón del paso anterior, para reconstruir la ruta
+            seguida en el resultado.
+        name: Nombre de esa columna, generado automáticamente a partir de
+            ``button`` como el texto posterior a ``"Btn"`` (por ejemplo
+            ``"TipoGobierno"``). No se pasa por el constructor.
+
+    Example:
+        >>> ClickBtn(BTN.NIVEL_GOBIERNO)
+        >>> ClickBtn(BTN.DEPARTAMENTO_META)
     """
 
     button: str
