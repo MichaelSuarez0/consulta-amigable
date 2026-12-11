@@ -1,3 +1,9 @@
+## [0.4.5] - 2026-12-11
+
+### 📚 Documentation
+
+- Corregir errores de tipeo - ([8aa682e](https://github.com/MichaelSuarez0/consulta-amigable/commit/8aa682e12916dbbd6137917852ac026ef14708cd))
+
 ## [0.4.4] - 2026-12-11
 
 ### 🐛 Bug Fixes
