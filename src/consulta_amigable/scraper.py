@@ -56,6 +56,37 @@ DF = TypeVar("DF", "pl.DataFrame", "pd.DataFrame")
 
 
 class MEFScraper(Generic[DF]):
+    """Cliente de scraping para la plataforma Consulta Amigable del MEF.
+
+    Recorre la tabla de la interfaz siguiendo un workflow de pasos
+    (``Rows`` + ``ClickBtn``) para navegar por niveles de gobierno, sectores,
+    pliegos, departamentos, etc., y devuelve los resultados como un
+    ``DataFrame`` de pandas o polars.
+
+    Args:
+        steps: Lista plana de pasos, por ejemplo
+            ``[Rows("total"), ClickBtn(BTN.NIVEL_GOBIERNO), ...]``. Cada
+            ``Rows`` inicia un bloque y debe ir seguido de un ``ClickBtn``.
+        backend: Motor del ``DataFrame`` de salida, ``"pandas"`` o
+            ``"polars"``. Por defecto ``"pandas"``.
+        tipo: Tipo de información a consultar, ``"gasto"`` o ``"ingreso"``.
+            Por defecto ``"gasto"``.
+        act_proy: Nivel de desagregación, ``"ActProy"``, ``"Actividad"`` o
+            ``"Proyecto"``. Por defecto ``"ActProy"``.
+        convert_numeric: Si es ``True`` (por defecto), convierte las columnas
+            numéricas del resultado a su tipo de dato correspondiente.
+
+    Example:
+        >>> from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
+        >>> steps = [
+        ...     Rows("total"),
+        ...     ClickBtn(BTN.NIVEL_GOBIERNO),
+        ...     Rows("regionales"),
+        ...     ClickBtn(BTN.SECTOR),
+        ... ]
+        >>> df = MEFScraper(steps, backend="polars").run(2024).df
+    """
+
     @overload
     def __init__(
         self: "MEFScraper[pd.DataFrame]",
