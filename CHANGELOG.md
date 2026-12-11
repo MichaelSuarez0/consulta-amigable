@@ -1,5 +1,14 @@
 ## [0.4.4] - 2026-12-11
 
+### 🐛 Bug Fixes
+
+- Rows acepta un string, no necesariamente una lista - ([fcba6ab](https://github.com/MichaelSuarez0/consulta-amigable/commit/fcba6abd15d8f1c80c81c8ffb0771126131a8852))
+
+### 📚 Documentation
+
+- Regenerar CHANGELOG con enlaces corregidos ([#23](https://github.com/MichaelSuarez0/consulta-amigable/issues/23)) - ([b70a4b8](https://github.com/MichaelSuarez0/consulta-amigable/commit/b70a4b8462011b13de6f267f2434d34320ae3710))
+- Mejora formato de docstrings de Rows, ClickBTN, MEFScraper - ([182e2a8](https://github.com/MichaelSuarez0/consulta-amigable/commit/182e2a83a7b81771e33b8159a3a0062278da4842))
+
 ## [0.4.3] - 2026-12-08
 
 ### 🐛 Bug Fixes
