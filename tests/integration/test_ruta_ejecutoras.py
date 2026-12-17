@@ -22,4 +22,4 @@ def test_ruta_ejecutoras(data_dir):
     ]
 
     df = MEFScraper(steps, backend="pandas").run(2022).df
-    df.to_csv(data_dir / "sector_salud.csv", index=False)
+    df.to_csv(data_dir / "ejecutoras.csv", index=False)
