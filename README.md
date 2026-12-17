@@ -9,6 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![PyPI downloads](https://img.shields.io/pypi/dm/consulta-amigable.svg)](https://pypi.org/project/consulta-amigable/)
 [![PyPI version](https://img.shields.io/pypi/v/consulta-amigable.svg)](https://pypi.org/project/consulta-amigable/)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-2ea44f.svg)](https://michaelsuarez0.github.io/consulta-amigable/)
 
 </div>
 

@@ -49,13 +49,20 @@ pandas = ["pandas>=3.0.5"]
 polars = ["polars>=1.43.0"]
 
 [project.urls]
+Homepage = "https://github.com/MichaelSuarez0/consulta-amigable"
 Repository = "https://github.com/MichaelSuarez0/consulta-amigable"
+Documentation = "https://michaelsuarez0.github.io/consulta-amigable/"
 Changelog = "https://github.com/MichaelSuarez0/consulta-amigable/blob/main/CHANGELOG.md"
 Issues = "https://github.com/MichaelSuarez0/consulta-amigable"
 
 [dependency-groups]
 dev = ["polars>=2.2.0", "pytest>=9.2.0", "ruff"]
 test = ["pandas>=3.0.5", "polars>=1.43.0", "pytest"]
+docs = [
+    "zensical>=0.1.6; python_version >= '3.11'",
+    "mkdocstrings-python>=2.0.11; python_version >= '3.11'",
+    "ruff>=0.16.1; python_version >= '3.11'",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.5,<0.14.0"]

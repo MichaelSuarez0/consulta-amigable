@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="consulta-amigable">
+  <defs>
+    <linearGradient id="ca-grad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#bbf7d0"/>
+      <stop offset=".5" stop-color="#34d399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#ca-grad)"/>
+  <rect x="12" y="12" width="40" height="40" rx="11" fill="#07110d"/>
+  <rect x="17" y="33" width="4.5" height="12" rx="2.25" fill="#bbf7d0"/>
+  <rect x="23.5" y="27" width="4.5" height="18" rx="2.25" fill="#6ee7b7"/>
+  <rect x="30" y="21" width="4.5" height="24" rx="2.25" fill="#34d399"/>
+  <circle cx="43" cy="30" r="6.5" fill="none" stroke="#d1fae5" stroke-width="2.4"/>
+  <path d="M47.6 34.6 51.5 38.5" fill="none" stroke="#d1fae5" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
