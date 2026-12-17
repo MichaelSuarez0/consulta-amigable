@@ -16,14 +16,14 @@ Te muestro un caso típico:
 
 ### Descargar datos de muchos territorios y años
 
-Imagina que necesitas los datos de las municipalidades de todo el Perú para una investigación. Tienes dos opciones:
+Imagina que necesitas los datos de las municipalidades de todo el Perú para una investigación. Tienes dos opciones:  
+
 - **Recorrer los 25 departamentos a mano:** esto supone al menos 50 clics por año
 (entrar y regresar en cada departamento), además de copiar y pegar cada tabla en
 Excel. Es un trabajo mecánico y tedioso que no desarrolla habilidades ni produce
-conocimiento.
+conocimiento.  
 - **Descargar los Datos Abiertos del MEF:** los archivos pesan alrededor de 8 GB.
-No solo pueden tardar hasta una hora en descargarse, sino que abrirlos,
-filtrarlos y manipularlos también es lento.
+No solo pueden tardar hasta una hora en descargarse, sino que abrirlos y manipularlos también es lento.
 
 Con `consulta-amigable`, tienes una tercera opción mucho más asequible:  escribir en Python los pasos para la navegación:
 

@@ -831,7 +831,7 @@ body {
   display: flex;
   gap: 0.34rem;
   align-items: center;
-  padding: 0.62rem 0.85rem;
+  padding: 0.7rem 0.95rem;
   border-bottom: 1px solid var(--ca-border);
   background: rgba(255, 255, 255, 0.02);
 }
@@ -861,13 +861,13 @@ body {
 
 .ca-code .highlight>pre>code,
 .ca-code pre>code {
-  padding: 0.95rem 0.85rem;
+  padding: 1.1rem 1rem;
   border: 0;
   border-radius: 0;
   background-color: transparent;
   box-shadow: none;
-  font-size: 0.58rem;
-  line-height: 1.85;
+  font-size: 0.68rem;
+  line-height: 1.8;
 }
 
 .ca-code .md-clipboard,
