@@ -12,11 +12,20 @@ analizar.
 
 ## ¿Por qué es necesario?
 
-La información del MEF está disponible públicamente, pero llegar a ella requiere
-navegar por varias pantallas, seleccionar filas y repetir el proceso para cada
-año. Ese flujo es lento, difícil de documentar y propenso a errores.
+Te muestro un caso típico:
 
-Con `consulta-amigable` puedes expresar la misma navegación en Python:
+### Descargar datos de muchos territorios y años
+
+Imagina que necesitas los datos de las municipalidades de todo el Perú para una investigación. Tienes dos opciones:
+- **Recorrer los 25 departamentos a mano:** esto supone al menos 50 clics por año
+(entrar y regresar en cada departamento), además de copiar y pegar cada tabla en
+Excel. Es un trabajo mecánico y tedioso que no desarrolla habilidades ni produce
+conocimiento.
+- **Descargar los Datos Abiertos del MEF:** los archivos pesan alrededor de 8 GB.
+No solo pueden tardar hasta una hora en descargarse, sino que abrirlos,
+filtrarlos y manipularlos también es lento.
+
+Con `consulta-amigable`, tienes una tercera opción mucho más asequible:  escribir en Python los pasos para la navegación:
 
 ```python
 from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
@@ -24,18 +33,28 @@ from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 steps = [
     Rows("total"),
     ClickBtn(BTN.NIVEL_GOBIERNO),
-    Rows("regionales"),
-    ClickBtn(BTN.SECTOR),
-    Rows("salud"),
-    ClickBtn(BTN.DEPARTAMENTO_META),
+    Rows("locales"),
+    ClickBtn(BTN.GOB_LOCALES_MANCOMUNIDADES),
+    Rows("municipalidades"),
+    ClickBtn(BTN.DEPARTAMENTO),
+    Rows(),
+    ClickBtn(BTN.MUNICIPALIDAD),
 ]
 
-df = MEFScraper(steps, backend="pandas").run(2024).df
+df = MEFScraper(steps, backend="pandas").run(range(2020, 2026)).df
 print(df.head())
 ```
 
-Cada bloque indica *"filtra la tabla actual y luego haz clic en este botón"*.
-El scraper se encarga de las peticiones HTTP, el parseo del HTML y la paginación.
+Cada par de pasos indica *"filtra la tabla actual y luego haz clic en este
+botón"*. El scraper se encarga de las peticiones HTTP, el análisis del HTML y la
+paginación.
+
+### Asegurar que tu investigación sea reproducible
+
+Este flujo declarativo no solo te permite descargar los datos de las
+municipalidades, sino que también deja registrado cómo los obtuviste. Cualquier
+persona puede ejecutar el mismo código y repetir la extracción, sin volver a
+tocar la interfaz.
 
 ## Características principales
 
