@@ -11,9 +11,9 @@ from consulta_amigable.scraper import MEFScraper
 @pytest.mark.integration
 def test_ruta_ejecutoras(data_dir):
     steps = [
-        Rows(["total"]),
+        Rows("total"),
         ClickBtn(BTN.NIVEL_GOBIERNO),
-        Rows(["nacional"]),
+        Rows("nacional"),
         ClickBtn(BTN.SECTOR),
         Rows(),
         ClickBtn(BTN.PLIEGO),

@@ -55,7 +55,6 @@ Issues = "https://github.com/MichaelSuarez0/consulta-amigable"
 
 [dependency-groups]
 dev = ["polars>=2.2.0", "pytest>=9.2.0", "ruff"]
-
 test = ["pandas>=3.0.5", "polars>=1.43.0", "pytest"]
 
 [build-system]

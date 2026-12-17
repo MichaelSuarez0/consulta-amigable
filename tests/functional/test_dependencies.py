@@ -24,7 +24,7 @@ def test_optional_dependency_faltante_sugiere_extra():
 
 
 def test_backend_invalido_falla_al_crear_scraper():
-    steps = [Rows(["total"]), ClickBtn(BTN.NIVEL_GOBIERNO)]
+    steps = [Rows("total"), ClickBtn(BTN.NIVEL_GOBIERNO)]
 
     with pytest.raises(ValueError, match="Backend"):
         MEFScraper(steps, backend="duckdb")

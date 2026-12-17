@@ -8,11 +8,11 @@ years = range(2015, 2026)
 
 def ruta_gobiernos_regionales():
     steps = [
-        Rows(["total"]),
+        Rows("total"),
         ClickBtn(BTN.NIVEL_GOBIERNO),
-        Rows(["regionales"]),
+        Rows("regionales"),
         ClickBtn(BTN.SECTOR),
-        Rows(["gobiernos regionales"]),
+        Rows("gobiernos regionales"),
         ClickBtn(BTN.DEPARTAMENTO_META),
     ]
 

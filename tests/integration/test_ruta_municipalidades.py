@@ -14,11 +14,11 @@ from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 @pytest.mark.integration
 def test_ruta_municipalidades(data_dir):
     steps = [
-        Rows(["total"]),
+        Rows("total"),
         ClickBtn(BTN.NIVEL_GOBIERNO),
-        Rows(["locales"]),
+        Rows("locales"),
         ClickBtn(BTN.GOB_LOCALES_MANCOMUNIDADES),
-        Rows(["municipalidades"]),
+        Rows("municipalidades"),
         ClickBtn(BTN.DEPARTAMENTO),
         Rows(),
         ClickBtn(BTN.PROVINCIA),
