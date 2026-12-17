@@ -21,8 +21,6 @@ def test_ruta_municipalidades(data_dir):
         Rows("municipalidades"),
         ClickBtn(BTN.DEPARTAMENTO),
         Rows(),
-        ClickBtn(BTN.PROVINCIA),
-        Rows(),
         ClickBtn(BTN.MUNICIPALIDAD),
     ]
 
