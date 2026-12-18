@@ -900,9 +900,9 @@ body {
 
 .ca-install {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-  gap: clamp(1rem, 2.5vw, 2rem);
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  align-items: start;
   margin: 1.4rem 0 2rem;
   padding: 1.3rem 1.4rem;
   border: 1px solid var(--ca-border);
@@ -1016,10 +1016,6 @@ body {
    -------------------------------------------------------------------------- */
 
 @media screen and (max-width: 60em) {
-  .ca-install {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .ca-code {
     transform: none;
   }
