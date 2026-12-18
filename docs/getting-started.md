@@ -49,12 +49,12 @@ from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 
 ```python
 steps = [
-    Rows("total"),                 # empieza en la fila "Total"
+    Rows("total"),  # empieza en la fila "Total"
     ClickBtn(BTN.NIVEL_GOBIERNO),  # clic en "Nivel de Gobierno"
-    Rows("locales"),               # selecciona "Gobiernos Locales"
-    ClickBtn(BTN.GENERICA),        # clic en "Genérica de Gasto"
-    Rows("bienes y servicios"),    # filtra a "Bienes y Servicios"
-    ClickBtn(BTN.DEPARTAMENTO),    # último nivel: por departamento
+    Rows("locales"),  # selecciona "Gobiernos Locales"
+    ClickBtn(BTN.GENERICA),  # clic en "Genérica de Gasto"
+    Rows("bienes y servicios"),  # filtra a "Bienes y Servicios"
+    ClickBtn(BTN.DEPARTAMENTO),  # último nivel: por departamento
 ]
 ```
 
@@ -62,9 +62,9 @@ steps = [
 necesites varias coincidencias:
 
 ```python
-Rows("total")                     # una sola coincidencia
+Rows("total")  # una sola coincidencia
 Rows(["ica", "junin", "piura"])  # solo estos tres departamentos
-Rows()                            # todas las filas de la tabla
+Rows()  # todas las filas de la tabla
 ```
 
 La comparación no distingue mayúsculas de minúsculas y se hace sobre el texto
@@ -111,9 +111,9 @@ años concatenados:
 ```python
 scraper = MEFScraper(steps).run([2023, 2024, 2025], max_workers=4)
 
-df = scraper.df         # todos los años en un solo DataFrame
-scraper.runs            # {año: MEFScraper} con el resultado de cada año
-scraper.errors          # {año: excepción} de los años que fallaron
+df = scraper.df  # todos los años en un solo DataFrame
+scraper.runs  # {año: MEFScraper} con el resultado de cada año
+scraper.errors  # {año: excepción} de los años que fallaron
 ```
 
 | Parámetro | Por defecto | Descripción |
@@ -129,8 +129,8 @@ tildes. Por defecto, `run()` limpia el DataFrame final al terminar, una sola vez
 aunque hayas pedido varios años.
 
 ```python
-MEFScraper(steps).run(2025)                # limpio (por defecto)
-MEFScraper(steps).run(2025, clean=False)   # tal como lo entrega el MEF
+MEFScraper(steps).run(2025)  # limpio (por defecto)
+MEFScraper(steps).run(2025, clean=False)  # tal como lo entrega el MEF
 ```
 
 La limpieza:
@@ -151,7 +151,7 @@ el siguiente filtro `Rows`:
 steps = [
     Rows("locales"),
     ClickBtn(BTN.MUNICIPALIDAD),
-    Search("provincial"),          # busca "provincial" en la descripción
+    Search("provincial"),  # busca "provincial" en la descripción
     Rows("lima"),
     ClickBtn(BTN.GENERICA),
 ]
