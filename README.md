@@ -9,6 +9,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![PyPI downloads](https://img.shields.io/pypi/dm/consulta-amigable.svg)](https://pypi.org/project/consulta-amigable/)
 [![PyPI version](https://img.shields.io/pypi/v/consulta-amigable.svg)](https://pypi.org/project/consulta-amigable/)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-2ea44f.svg)](https://michaelsuarez0.github.io/consulta-amigable/)
 
 </div>
 
@@ -51,11 +52,11 @@ Consulta de Ejecución del Gasto de Gobiernos Regionales
 from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 
 steps = [
-    Rows(["total"]),
+    Rows("total"),
     ClickBtn(BTN.NIVEL_GOBIERNO),
-    Rows(["regionales"]),
+    Rows("regionales"),
     ClickBtn(BTN.SECTOR),
-    Rows(["regionales"]),
+    Rows("regionales"),
     ClickBtn(BTN.PLIEGO),
 ]
 
@@ -133,11 +134,11 @@ from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 
 ```python
 steps = [
-    Rows(["total"]),              # empieza en la fila "Total"
+    Rows("total"),                # empieza en la fila "Total"
     ClickBtn(BTN.NIVEL_GOBIERNO), # clic en "Nivel de Gobierno"
-    Rows(["locales"]),            # selecciona "Gobiernos Locales"
+    Rows("locales"),              # selecciona "Gobiernos Locales"
     ClickBtn(BTN.GENERICA),       # clic en "Genérica de Gasto"
-    Rows(["bienes y servicios"]), # filtra a "Bienes y Servicios"
+    Rows("bienes y servicios"),   # filtra a "Bienes y Servicios"
     ClickBtn(BTN.DEPARTAMENTO),   # último nivel: por departamento
 ]
 ```
@@ -233,9 +234,10 @@ La limpieza hace lo siguiente:
 
 ### Filtrar filas
 
-`Rows` acepta una lista de **fragmentos de texto que se buscan sin distinguir mayúsculas de minúsculas**. Se conserva toda fila cuyo texto contenga al menos uno de los fragmentos. Pasa una **lista vacía** (o simplemente `Rows()`) para recorrer *todas* las filas:
+`Rows` acepta un string o una lista de **fragmentos de texto que se buscan sin distinguir mayúsculas de minúsculas**. Se conserva toda fila cuyo texto contenga al menos uno de los fragmentos. Pasa una **lista vacía** (o simplemente `Rows()`) para recorrer *todas* las filas:
 
 ```python
+Rows("total")                     # una sola coincidencia
 Rows(["ica", "junin", "piura"])  # solo estos tres departamentos
 Rows()                            # todas las filas de la tabla
 ```
@@ -257,10 +259,10 @@ Cuando una tabla supera las ~400 filas, el portal del MEF oculta entradas y mues
 ```python
 steps = [
     ...
-    Rows(["locales"]),
+    Rows("locales"),
     ClickBtn(BTN.MUNICIPALIDAD),
     Search("provincial"),          # busca "provincial" en la descripción
-    Rows(["lima"]),
+    Rows("lima"),
     ClickBtn(BTN.GENERICA),
 ]
 ```
@@ -283,11 +285,11 @@ from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 
 # Gasto en bienes y servicios de gobiernos locales, desagregado por departamento
 steps = [
-    Rows(["total"]),
+    Rows("total"),
     ClickBtn(BTN.NIVEL_GOBIERNO),
-    Rows(["locales"]),
+    Rows("locales"),
     ClickBtn(BTN.GOB_LOCALES_MANCOMUNIDADES, as_column=False),
-    Rows(["municipal"]),
+    Rows("municipal"),
     ClickBtn(BTN.GENERICA),
     Rows(["bienes y servicios", "deuda publica"]),
     ClickBtn(BTN.DEPARTAMENTO),

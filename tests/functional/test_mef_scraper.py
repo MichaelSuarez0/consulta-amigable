@@ -7,11 +7,11 @@ from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 
 def test_boton_incorrecto_sugiere_boton_correcto():
     steps = [
-        Rows(["total"]),
+        Rows("total"),
         ClickBtn(BTN.NIVEL_GOBIERNO),
-        Rows(["locales"]),
+        Rows("locales"),
         ClickBtn(BTN.GENERICA),
-        Rows(["bienes y servicios"]),
+        Rows("bienes y servicios"),
         ClickBtn(BTN.DEPARTAMENTO),
     ]
 
@@ -27,11 +27,11 @@ def test_boton_incorrecto_sugiere_boton_correcto():
 
 def test_boton_departamento_meta_funciona():
     steps = [
-        Rows(["total"]),
+        Rows("total"),
         ClickBtn(BTN.NIVEL_GOBIERNO),
-        Rows(["locales"]),
+        Rows("locales"),
         ClickBtn(BTN.GENERICA),
-        Rows(["bienes y servicios"]),
+        Rows("bienes y servicios"),
         ClickBtn(BTN.DEPARTAMENTO_META),
     ]
 

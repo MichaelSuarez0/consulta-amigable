@@ -3,14 +3,14 @@ from consulta_amigable.steps.click import SavePartial
 from consulta_amigable.steps.workflow import Step, Workflow
 
 input = [
-    Rows(["total"]),
+    Rows("total"),
     ClickBtn(BTN.NIVEL_GOBIERNO),
     ###############
     # click en la fila que tenga 'locales' y click en generica
-    Rows(["locales"]),
+    Rows("locales"),
     ClickBtn(BTN.GOB_LOCALES_MANCOMUNIDADES),
     ########
-    Rows(["municipalidades"]),
+    Rows("municipalidades"),
     ClickBtn(BTN.GENERICA),
     ###############
     Rows(),
@@ -27,18 +27,18 @@ input = [
 
 output = [
     Step(
-        rows=Rows(["total"]),
+        rows=Rows("total"),
         click=ClickBtn(BTN.NIVEL_GOBIERNO),
     ),
     ###############
     # click en la fila que tenga 'locales' y click en generica
     Step(
-        rows=Rows(["locales"]),
+        rows=Rows("locales"),
         click=ClickBtn(BTN.GOB_LOCALES_MANCOMUNIDADES),
     ),
     ########
     Step(
-        rows=Rows(["municipalidades"]),
+        rows=Rows("municipalidades"),
         click=ClickBtn(BTN.GENERICA),
     ),
     ###############

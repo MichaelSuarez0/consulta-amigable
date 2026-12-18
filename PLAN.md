@@ -29,11 +29,11 @@ from perustats.MEF.constants import buttons as BTN
 from perustats.MEF.steps.click import ClickBtn, Rows
 
 steps = [
-    Rows(["total"]),
+    Rows("total"),
     ClickBtn(BTN.NIVEL_GOBIERNO),
-    Rows(["locales"]),
+    Rows("locales"),
     ClickBtn(BTN.GENERICA),
-    Rows(["bienes y servicios"]),
+    Rows("bienes y servicios"),
     ClickBtn(BTN.DEPARTAMENTO),
 ]
 

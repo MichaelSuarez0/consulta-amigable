@@ -13,11 +13,11 @@ rango_años = range(2020, 2026)
 @pytest.mark.integration
 def test_ruta_salud(data_dir):
     steps = [
-        Rows(["total"]),
+        Rows("total"),
         ClickBtn(BTN.NIVEL_GOBIERNO),
-        Rows(["nacional"]),
+        Rows("nacional"),
         ClickBtn(BTN.SECTOR),
-        Rows(["salud"]),
+        Rows("salud"),
         ClickBtn(BTN.DEPARTAMENTO_META),
     ]
 

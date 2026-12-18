@@ -10,11 +10,11 @@ from consulta_amigable import BTN, ClickBtn, MEFScraper, Rows
 @pytest.mark.integration
 def test_quickstart(data_dir):
     steps = [
-        Rows(["total"]),
+        Rows("total"),
         ClickBtn(BTN.NIVEL_GOBIERNO),
-        Rows(["regionales"]),
+        Rows("regionales"),
         ClickBtn(BTN.SECTOR),
-        Rows(["regionales"]),
+        Rows("regionales"),
         ClickBtn(BTN.PLIEGO),
     ]
 
